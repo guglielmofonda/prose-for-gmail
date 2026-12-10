@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Prose for Gmail",
+  "description": "Review stiff wording in a Gmail draft with Slashy Prose. Choose each edit before it changes your email.",
+  "version": "1.2.0",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mail.google.com/*"
+      ],
+      "js": [
+        "review.js",
+        "gmail.js"
+      ],
+      "css": [
+        "highlight.css"
+      ]
+    }
+  ],
+  "options_page": "settings.html",
+  "action": {
+    "default_title": "Prose settings"
+  }
+}
