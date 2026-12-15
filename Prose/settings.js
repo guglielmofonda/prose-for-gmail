@@ -2,7 +2,12 @@ const byId = id => document.getElementById(id);
 const form = document.querySelector('form');
 const field = byId('key');
 const dialog = document.querySelector('dialog');
-let saved, latest;
+let saved, latest, failed, platform, review;
+chrome.runtime.getPlatformInfo().then(info => platform = info).catch(() => {});
+chrome.storage.session.get('reviewFailure').then(data => review = data.reviewFailure).catch(() => {});
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'session' && changes.reviewFailure) review = changes.reviewFailure.newValue;
+});
 let busy = false;
 
 function setBusy(value) {
@@ -27,9 +32,10 @@ function render(editing = !saved) {
 
 function keyChanged(hasKey) {
   saved = hasKey;
-  latest = null;
+  latest = failed = null;
   byId('removeError').textContent = '';
   showConnection();
+  resetCopy();
   for (const details of document.querySelectorAll('details')) details.open = false;
   render();
 }
@@ -41,8 +47,9 @@ async function loadSettings() {
   } catch {
     byId('loading').hidden = true;
     byId('guide').hidden = false;
-    latest = {code:'storage'};
+    latest = {code:'storage', at:Date.now()};
     showConnection();
+    resetCopy();
   }
 }
 
@@ -111,6 +118,12 @@ function showConnection() {
   byId('connection').classList.toggle('error', Boolean(latest && !ok));
 }
 
+function resetCopy() {
+  byId('manual').hidden = true;
+  byId('manual').value = '';
+  byId('copyStatus').textContent = 'The report excludes your API key and emails.';
+}
+
 byId('check').onclick = async () => {
   // Unpacked installs can load new settings while the old worker is still running.
   if (latest?.code === 'outdated') {
@@ -118,11 +131,13 @@ byId('check').onclick = async () => {
     return;
   }
   setBusy(true);
+  resetCopy();
   byId('success').hidden = true;
   byId('title').textContent = 'Checking connection…';
   byId('badge').textContent = saved ? 'Key saved' : '';
   byId('connection').classList.remove('error');
   byId('connection').textContent = 'Waiting for the Mac helper and Slashy…';
+  const start = performance.now();
   let timer, code;
   try {
     const reply = await Promise.race([
@@ -138,10 +153,26 @@ byId('check').onclick = async () => {
     code = 'worker';
   } finally {
     clearTimeout(timer);
-    latest = {code};
+    latest = {code, at:Date.now(), ms:Math.round(performance.now()-start)};
+    if (code !== 'ok') failed = latest;
     showConnection();
     setBusy(false);
   }
 };
 
+byId('copy').onclick = async () => {
+  resetCopy();
+  const report = agentReport({saved, latest, failed, review, platform});
+  try {
+    await navigator.clipboard.writeText(report);
+    byId('copyStatus').textContent = 'Copied. Paste the report into your agent chat.';
+  } catch {
+    byId('copyStatus').textContent = 'Select and copy the report below, then paste it into your agent chat.';
+    const manual = byId('manual');
+    manual.value = report;
+    manual.hidden = false;
+    manual.focus();
+    manual.select();
+  }
+};
 loadSettings();

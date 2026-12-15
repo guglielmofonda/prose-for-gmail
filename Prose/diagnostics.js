@@ -1,5 +1,5 @@
 // Shared by the settings page and service worker. Only fixed labels and numeric
-// HTTP statuses are shown to the user. Never include a raw exception.
+// HTTP statuses are eligible for the report. Never include a raw exception.
 const nativeHost = 'com.guglielmofonda.prose';
 const problems = {
   no_key: 'Add a Slashy API key to this browser profile.',
@@ -12,7 +12,7 @@ const problems = {
   host_start: 'Your browser found the Mac helper but couldn’t start it.',
   host_exited: 'The Mac helper closed before replying.',
   host_io: 'Your browser lost contact with the Mac helper.',
-  host_unknown: 'The browser couldn’t reach the Mac helper. Try again.',
+  host_unknown: 'The browser couldn’t reach the Mac helper. Try again or copy the details for an agent.',
   host_reply: 'The Mac helper returned an unexpected response.',
   helper_key: 'The Mac helper couldn’t use this key. Check your saved key.',
   api_timeout: 'The Mac helper reached its time limit waiting for Slashy.',

@@ -35,6 +35,10 @@ Prose skips signatures and quoted replies that Gmail marks. Your key is stored i
 
 ## Troubleshooting
 
+Click **Try connection** to check Slashy model access through the Mac helper. The check sends no email and uses no review credits. **Copy context for agent** puts troubleshooting details on the clipboard. Paste them into a chat of your choice. If clipboard access is blocked, copy the selected text manually.
+
+The report includes the extension version and ID, browser engine, platform, saved-key presence, the latest test and most recent failed check in this tab, and repair steps. The latest Gmail review failure code and time stay in browser session storage until a successful review, key change or session reset. The report excludes keys, email content, raw errors and local user paths. A successful connection check alone cannot verify credits or draft editing.
+
 | What you see | What to try |
 | --- | --- |
 | No Prose button after setup or an update | Reload the extension, then refresh Gmail. Look in an open draft’s bottom toolbar. |

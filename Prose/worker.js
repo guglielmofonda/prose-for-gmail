@@ -34,6 +34,23 @@ async function callHelper(action, text) {
   return failure('host_reply');
 }
 
+// Retain just the latest failed review code for this browser session. A successful
+// review or key change clears it. Never retain the request or the response body.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.key) chrome.storage.session.remove('reviewFailure');
+});
+
+async function review(text) {
+  const result = await callHelper('review',text);
+  if (result.code || result.result) {
+    const update = result.code
+      ? chrome.storage.session.set({reviewFailure:{code:result.code, at:Date.now()}})
+      : chrome.storage.session.remove('reviewFailure');
+    await update.catch(()=>{});
+  }
+  return result;
+}
+
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id) return;
   if (sender.url === chrome.runtime.getURL('settings.html') && message.type === 'check') {
@@ -45,7 +62,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (message.type === 'settings') {
     chrome.runtime.openOptionsPage().then(() => reply({ok:true}));
   } else if (message.type === 'review') {
-    callHelper('review',message.text).then(reply, () => reply(failure('storage')));
+    review(message.text).then(reply, () => reply(failure('storage')));
   } else return;
   return true;
 });

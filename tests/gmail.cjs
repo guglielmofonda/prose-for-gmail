@@ -80,6 +80,15 @@ const path=require('node:path');
  await key.press('Enter');
  await opt.getByText('Key saved',{exact:true}).waitFor();
  const check=opt.getByRole('button',{name:'Try connection'});
+ const copy=async()=>{
+   await press('Copy context for agent');
+   await opt.getByText(/Copied. Paste/).waitFor();
+   return opt.evaluate(()=>window.report);
+ };
+ await opt.evaluate(()=>{
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.report=text}}});
+ });
+ assert.match(await copy(),/No connection test run/);
  await opt.evaluate(()=>{
    window.send=chrome.runtime.sendMessage;
    window.reloadExtension=chrome.runtime.reload;
@@ -121,6 +130,25 @@ const path=require('node:path');
  await press('Save key');
  await check.waitFor();
  assert.equal(await worker.evaluate(async ()=>(await chrome.storage.local.get('key')).key),'test-replacement');
+ await opt.evaluate(()=>{
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.report=text}}});
+ });
+ for (const [message,code] of [
+   ['Specified native messaging host not found.', 'host_missing'],
+   ['Access to the specified native messaging host is forbidden.', 'host_denied'],
+   ['Failed to start native messaging host.', 'host_start'],
+   ['Native host has exited.', 'host_exited'],
+   ['Error when communicating with the native messaging host.', 'host_io'],
+   ['Unrecognized failure', 'host_unknown']
+ ]) {
+   await worker.evaluate(value=>self.nativeError=value+' private@example.com draft-secret', message);
+   await check.click();
+   await opt.getByText('Couldn’t connect',{exact:true}).waitFor();
+   const report=await copy();
+   assert.ok(report.includes(code) && report.includes(id) && report.includes('Helper/install.command'));
+   assert.doesNotMatch(report,/test-replacement|private@example|draft-secret|test-only/);
+   assert.doesNotMatch(await opt.locator('body').innerText(),/private@example|draft-secret/);
+ }
  await worker.evaluate(()=>{self.nativeError=''; self.code=401});
  await check.click();
  await opt.getByText(/rejected the API key/).waitFor();
@@ -128,7 +156,17 @@ const path=require('node:path');
  await worker.evaluate(()=>self.code=0);
  await check.click();
  await opt.getByText('Connected',{exact:true}).waitFor();
+ const recovered=await copy();
+ assert.match(recovered,/Latest check.*ok — Helper replied/);
+ assert.match(recovered,/Previous failed check.*http_401/);
  assert.deepEqual(await worker.evaluate(()=>self.calls),[]);
+ await opt.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw Error('blocked')}});
+ await press('Copy context for agent');
+ const manual=opt.getByLabel('Troubleshooting context');
+ await manual.waitFor();
+ assert.match(await manual.inputValue(),/Latest check.*ok/);
+ assert.doesNotMatch(await manual.inputValue(),/test-replacement|private@example|draft-secret/);
+ console.log('PASS native error classification, redacted agent report, recovery and manual copy');
  await opt.setViewportSize({width:320,height:640});
  await opt.getByText('Privacy & credits',{exact:true}).click();
  await account.click();
@@ -195,6 +233,12 @@ const path=require('node:path');
    await worker.evaluate(n=>self.code=n,code);
    await trigger.click();await card.getByText(new RegExp(String(code))).waitFor();await p.keyboard.press('Escape');
  }
+ await opt.bringToFront();
+ await press('Copy context for agent');
+ await manual.waitFor();
+ assert.match(await manual.inputValue(),/Last failed Gmail review.*http_403/);
+ assert.doesNotMatch(await manual.inputValue(),/Thursday|test-only|next steps|Hi Sam/);
+ await p.bringToFront();
  await ed.evaluate(e=>e.innerHTML='<div>We can <span class="grammar">leverage this</span> time to discuss next steps.</div>');
  await worker.evaluate(()=>self.code=0);
  await trigger.click();await click('Insert');await card.getByText(/Inserted\./).waitFor();

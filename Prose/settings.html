@@ -6,6 +6,7 @@
   <title>Prose for Gmail · Settings</title>
   <link rel="stylesheet" href="settings.css">
   <script defer src="diagnostics.js"></script>
+  <script defer src="report.js"></script>
   <script defer src="settings.js"></script>
 </head>
 <body>
@@ -40,7 +41,13 @@
       <p id="success" hidden><a id="gmail" target="_blank" rel="noreferrer" href="https://mail.google.com/">Open Gmail ↗</a> and click <b>Prose</b> in your draft’s bottom toolbar.</p>
       <div class="actions" id="tools">
         <button id="check" class="primary">Try connection</button>
+        <button id="copy" class="outline">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+          Copy context for agent
+        </button>
       </div>
+      <p class="note" role="status" id="copyStatus"></p>
+      <textarea id="manual" hidden readonly aria-label="Troubleshooting context"></textarea>
     </section>
 
     <div id="options" hidden>
@@ -61,7 +68,7 @@
       <details id="privacy">
         <summary>Privacy &amp; credits</summary>
         <div class="panel">
-          <p>Trying the connection checks model access without sending a draft or using review credits.</p>
+          <p>Trying the connection checks model access without sending a draft or using review credits. Copying context puts troubleshooting details on your clipboard. You choose where to share them.</p>
           <p>Each review sends the draft body to Slashy and uses credits. Recipients, the subject line and attachments stay on your Mac.</p>
           <p>Prose skips signatures and quoted replies marked by Gmail. Pasted text may include both.</p>
           <p>Your browser stores the key locally and passes it to the Mac helper for Slashy requests. Browser storage isn’t an encrypted vault.</p>
