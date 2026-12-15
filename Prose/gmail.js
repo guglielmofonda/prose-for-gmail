@@ -8,6 +8,8 @@
     *{box-sizing:border-box}
     button{font:550 13px/18px Arial,sans-serif;border:none;cursor:pointer;border-radius:22px;padding:8px 13px;background:transparent;color:#21574b;white-space:nowrap}
     button:hover{background:#e6f2ee}button:focus-visible{outline:2px solid #126952;outline-offset:2px}
+    /* Match Gmail’s More options button so the fixed reply footer can't intercept clicks. */
+    :host(.prose-gmail-control){position:relative;z-index:0}
     .trigger{display:flex;align-items:center;gap:5px;height:34px;margin:0 3px;padding:0 9px;color:#17644f;font-size:14px}
     .trigger[aria-expanded=true]{background:#dcf3e9}
     .trigger svg{width:18px;height:18px}

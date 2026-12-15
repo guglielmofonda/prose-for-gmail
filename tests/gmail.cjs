@@ -80,7 +80,26 @@ const path=require('node:path');
  await p.keyboard.press('Escape');
  await p.evaluate(()=>{const other=document.querySelector('.compose').cloneNode(true);other.querySelector('.prose-gmail-control').remove();other.style.right='680px';other.classList.add('ip');other.removeAttribute('role');other.querySelector('.aoO').outerHTML='<span>Send +</span> <span>Send ▾</span>';other.querySelector('.Am').innerHTML='<div>Pay $50.</div>';document.body.append(other)});
  await checkPosition(p.locator('.compose').nth(1));
- await p.locator('.trigger').nth(1).click();await card.getByText(/matched safely/).waitFor();
+ // Gmail's sticky reply footer places a transparent fixed layer over static controls.
+ const reply=p.locator('.compose.ip');
+ await reply.evaluate(node=>{
+   const toolbar=node.querySelector('table');
+   const r=toolbar.getBoundingClientRect();
+   const layer=document.createElement('div');
+   layer.className='fixed-reply-footer';
+   layer.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+   toolbar.before(layer);
+   node.querySelector('.more').style.cssText='position:relative;z-index:0';
+ });
+ const hitTest=locator=>locator.evaluate(node=>{
+   const r=node.getBoundingClientRect();
+   return [0.2,0.5,0.8].every(x=>document.elementFromPoint(r.x+r.width*x,r.y+r.height/2)===node);
+ });
+ assert.ok(await hitTest(reply.locator('.more')));
+ assert.ok(await hitTest(reply.locator('.prose-gmail-control')),'Sticky reply footer intercepted Prose');
+ await reply.locator('.trigger').click();await card.getByText(/matched safely/).waitFor();
+ await reply.locator('.fixed-reply-footer').evaluate(node=>node.remove());
+ console.log('PASS pointer clicks above Gmail fixed reply footer');
  await p.keyboard.press('Escape');
  console.log('PASS parallel drafts, changed number, typing while waiting');
  for (const code of [401,403]) {
