@@ -1,32 +1,83 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prose for Gmail · Settings</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f8f8f4;color:#203831;font:16px/1.55 system-ui}
-main{max-width:510px;margin:10vh auto;padding:28px}
-header{font-weight:650;display:flex;align-items:center;gap:10px}
-i{font:italic bold 24px Georgia;color:white;background:#155846;border-radius:12px;width:38px;line-height:38px;text-align:center}
-h1{font:normal 39px/1.1 Georgia;letter-spacing:-1px;margin:36px 0 12px}
-p{color:#516059;margin:12px 0 22px}label{font-weight:600}a{color:#11664c}
-input{width:100%;margin:8px 0 16px;border:1px solid #adbdb6;padding:12px;font:inherit;border-radius:9px}
-button{font:600 14px system-ui;border-radius:24px;border:0;color:white;background:#155846;padding:12px 20px;cursor:pointer}
-button:hover{background:#103f33}#remove{background:transparent;color:#88402e}
-small,output{display:block;font-size:14px;margin-top:14px}small{border-top:1px solid #d6ded8;padding-top:18px;color:#53665f}
-</style>
-<main>
-<header><i>P</i> Prose for Gmail</header>
-<h1>Connect Slashy Prose</h1>
-<p>Click <b>Prose</b> just after the three-dot More options button to review one draft. You choose which edits go into your email.</p>
-<form>
-<label for="key">Slashy API key</label>
-<input type="password" id="key" autocomplete="off" spellcheck="false" required placeholder="slsh_live_…" aria-describedby="status">
-<button>Save key</button> <button hidden type="button" id="remove">Remove key</button>
-<output id="status" role="status"></output>
-</form>
-<button hidden type="button" id="check">Check connection</button>
-<button hidden type="button" id="sample">Try sample review</button>
-<small id="help" hidden>Checking access sends no draft. A sample review uses Slashy credits and sends only “I am writing to inquire as to whether Thursday would work for you.”</small>
-<p><a target="_blank" rel="noreferrer" href="https://labs.slashy.com/keys">Get a key or add credits ↗</a></p>
-<small>Each review uses Slashy credits and sends draft text to Slashy. Prose skips Gmail-marked signatures and quoted replies. Pasted text can include both. The key is stored locally in this browser profile and passed to the Mac helper for Slashy requests. Browser storage is not an encrypted vault. Use a personal profile.</small>
-</main>
-<script src="settings.js"></script></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Prose for Gmail · Settings</title>
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="diagnostics.js"></script>
+  <script defer src="settings.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="logo" aria-hidden="true">P</span> Prose for Gmail
+      <span id="badge" role="status"></span>
+    </header>
+    <p id="loading" role="status">Loading settings…</p>
+
+    <section id="editor" hidden>
+      <h1 id="heading">Set up Prose</h1>
+      <p id="intro">Get writing suggestions in Gmail and choose which edits to keep.</p>
+      <form>
+        <div class="row">
+          <label for="key">Slashy API key</label>
+          <a target="_blank" rel="noreferrer" href="https://labs.slashy.com/keys">Get a key ↗</a>
+        </div>
+        <input type="password" id="key" autocomplete="off" spellcheck="false" required placeholder="slsh_live_…" aria-describedby="hint problem">
+        <p class="note" id="hint">Saved in this browser profile. Use a personal profile.</p>
+        <p class="note error" id="problem" role="alert"></p>
+        <div class="actions">
+          <button class="primary" type="submit">Save key</button>
+          <button id="cancel" type="button" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="guide" hidden>
+      <h1 id="title">Check your connection</h1>
+      <p id="connection" role="status"></p>
+      <p id="success" hidden><a id="gmail" target="_blank" rel="noreferrer" href="https://mail.google.com/">Open Gmail ↗</a> and click <b>Prose</b> in your draft’s bottom toolbar.</p>
+      <div class="actions" id="tools">
+        <button id="check" class="primary">Try connection</button>
+      </div>
+    </section>
+
+    <div id="options" hidden>
+      <p class="note" id="cost">Each review sends draft text to Slashy and uses credits.</p>
+      <details id="account" hidden>
+        <summary>Manage API key</summary>
+        <div class="panel">
+          <div class="row">
+            <span>Slashy API key</span>
+            <div class="actions">
+              <button id="replace">Replace key</button>
+              <button id="remove" class="danger">Remove</button>
+            </div>
+          </div>
+          <output class="error" id="removeError"></output>
+        </div>
+      </details>
+      <details id="privacy">
+        <summary>Privacy &amp; credits</summary>
+        <div class="panel">
+          <p>Trying the connection checks model access without sending a draft or using review credits.</p>
+          <p>Each review sends the draft body to Slashy and uses credits. Recipients, the subject line and attachments stay on your Mac.</p>
+          <p>Prose skips signatures and quoted replies marked by Gmail. Pasted text may include both.</p>
+          <p>Your browser stores the key locally and passes it to the Mac helper for Slashy requests. Browser storage isn’t an encrypted vault.</p>
+          <a target="_blank" rel="noreferrer" href="https://labs.slashy.com/keys">Manage keys and credits ↗</a>
+        </div>
+      </details>
+    </div>
+
+    <dialog aria-labelledby="confirm-title" aria-describedby="consequence">
+      <h2 id="confirm-title">Remove API key?</h2>
+      <p id="consequence">You’ll need to add a key again to review drafts in this profile.</p>
+      <div class="actions">
+        <button id="keep" autofocus>Cancel</button>
+        <button id="confirm" class="primary danger">Remove key</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

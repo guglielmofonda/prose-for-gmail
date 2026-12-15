@@ -13,8 +13,8 @@ You’ll need **Arc, Aside or Google Chrome**, Apple’s **Xcode Command Line To
 1. Download the [Mac release](https://github.com/guglielmofonda/prose-for-gmail/releases/latest) and extract it to a folder you’ll keep. You can also clone this repository.
 2. From that folder, run `./Helper/install.command` in Terminal. It compiles the Swift helper and registers it with Arc, Aside and Chrome if their profiles exist. If you add another browser later, rerun the installer. If the Swift compiler is missing, run `xcode-select --install` first.
 3. Open `arc://extensions` or `chrome://extensions`, turn on **Developer mode**, and select **Load unpacked**. Choose the **Prose** folder containing `manifest.json`.
-4. In the extension settings, save your Slashy key and click **Check connection**. This checks model access without sending a draft.
-5. Refresh Gmail and open a compose window or inline reply. Click **Prose**, then **Insert** on a suggestion you want to keep.
+4. In the extension settings, save your Slashy key. Click **Try connection**. This checks model access without sending a draft.
+5. Click **Open Gmail** or refresh an existing Gmail tab. Open a compose window or inline reply. Click **Prose**, then **Insert** on a suggestion you want to keep.
 
 ## What happens to a draft?
 
@@ -38,7 +38,7 @@ Prose skips signatures and quoted replies that Gmail marks. Your key is stored i
 | What you see | What to try |
 | --- | --- |
 | No Prose button after setup or an update | Reload the extension, then refresh Gmail. Look in an open draft’s bottom toolbar. |
-| “Can’t reach the Mac helper” | Run `./Helper/install.command` again from the same folder you loaded. Moving an unpacked extension changes its ID. |
+| Helper missing or blocked | Compare the loaded extension ID with the registered origin. Run `./Helper/install.command` from the matching folder if registration is missing or stale. |
 | Slashy returns 401, 403 or 402 | For 401, check the saved key. For 403, check model access. For 402, check your Slashy credits. |
 
 ## Develop and test

@@ -1,0 +1,129 @@
+:root {
+  font: 16px/1.55 system-ui, sans-serif;
+  color: #203831;
+  background: #f8f8f4;
+  --green: #155846;
+  --muted: #52645d;
+  --line: #d8dfd9;
+  --danger: #983d2c;
+}
+body { margin: 0; font: inherit }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+main {
+  width: min(460px, 100% - 40px);
+  margin: clamp(32px, 12vh, 132px) auto 48px;
+  overflow-wrap: anywhere;
+}
+header, .row, .actions, summary, .primary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header { font-weight: 650; letter-spacing: -.3px; margin-bottom: 38px }
+.logo {
+  background: var(--green);
+  color: white;
+  font: italic bold 22px/34px Georgia, serif;
+  text-align: center;
+  width: 34px;
+  border-radius: 10px;
+}
+#badge {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: normal;
+  color: var(--green);
+}
+#badge:not(:empty)::before { content: '✓' / ''; margin-right: 5px }
+h1, h2 {
+  margin: 0;
+  font: 400 clamp(29px, 6vw, 38px)/1.15 Georgia, serif;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+p { color: var(--muted); margin: 12px 0 24px; text-wrap: pretty }
+a, button { color: var(--green); text-underline-offset: 3px }
+button {
+  background: transparent;
+  cursor: pointer;
+  border: none;
+  padding: 8px 0;
+  font: 600 14px/1.4 system-ui, sans-serif;
+}
+button:hover { text-decoration: underline }
+.primary {
+  display: inline-flex;
+  justify-content: center;
+  border-radius: 24px;
+  text-decoration: none;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  gap: 9px;
+  padding: 12px 22px;
+  font: 600 15px/20px system-ui, sans-serif;
+}
+.primary span { font-size: 18px }
+.primary:hover { background: #103f33; text-decoration: none }
+button:disabled, input:disabled { opacity: .6; cursor: wait }
+:focus-visible { outline: 2px solid #126952; outline-offset: 3px }
+.row { justify-content: space-between; flex-wrap: wrap; gap: 4px 16px }
+.actions { gap: 20px; flex-wrap: wrap }
+form { margin-top: 26px; font-size: 14px }
+label { font-weight: 600 }
+input {
+  width: 100%;
+  margin: 8px 0;
+  padding: 11px 14px;
+  font: 16px/1.4 system-ui, sans-serif;
+  border: 1px solid #98ada3;
+  border-radius: 9px;
+}
+.note, .panel, output { font-size: 14px; color: var(--muted) }
+.note { margin: 0 0 20px }
+#cost { margin: 16px 0 26px }
+details { border-top: 1px solid var(--line) }
+details:last-child { border-bottom: 1px solid var(--line) }
+summary {
+  justify-content: space-between;
+  min-height: 54px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 550;
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none }
+summary::after {
+  content: '';
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  margin: 0 5px 4px;
+}
+details[open] summary::after { transform: rotate(225deg); margin-top: 8px }
+summary:hover, details[open] summary { color: var(--green) }
+.panel { padding: 0 0 22px }
+.panel p { margin: 0 0 12px }
+#tools { gap: 12px }
+#tools button { min-height: 44px; font-size: 15px; align-items: center; gap: 8px }
+#connection { margin-bottom: 22px }
+#success { margin-top: -12px }
+#guide:not([hidden]) + #options #cost { display: none }
+output:not(:empty) { display: block; margin-top: 12px }
+.danger, .error { color: var(--danger) }
+dialog { width: min(390px, 100% - 40px); border: none; border-radius: 16px; padding: 26px; color: inherit }
+dialog::backdrop { background: #14262055 }
+dialog h2 { font-size: 28px }
+dialog .actions { justify-content: flex-end }
+.primary.danger { background: var(--danger); color: white }
+@media (max-width: 430px) {
+  header { gap: 8px; margin-bottom: 28px; font-size: 15px }
+  #badge { font-size: 12px }
+  #tools button { width: 100% }
+  #account .row { flex-direction: column; align-items: start }
+}
