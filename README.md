@@ -8,10 +8,10 @@ Review a Gmail draft one sentence at a time. Click **Prose** beside the three-do
 
 ## Install on macOS
 
-You’ll need **Arc or Google Chrome**, Apple’s **Xcode Command Line Tools**, and a [Slashy API key with Prose access](https://labs.slashy.com/keys). Each review uses Slashy credits. Node.js is only needed to run the tests.
+You’ll need **Arc, Aside or Google Chrome**, Apple’s **Xcode Command Line Tools**, and a [Slashy API key with Prose access](https://labs.slashy.com/keys). Each review uses Slashy credits. Node.js is only needed to run the tests.
 
 1. Download the [Mac release](https://github.com/guglielmofonda/prose-for-gmail/releases/latest) and extract it to a folder you’ll keep. You can also clone this repository.
-2. From that folder, run `./Helper/install.command` in Terminal. It compiles the Swift helper and registers it with Arc and Chrome if their profiles exist. If the Swift compiler is missing, run `xcode-select --install` first.
+2. From that folder, run `./Helper/install.command` in Terminal. It compiles the Swift helper and registers it with Arc, Aside and Chrome if their profiles exist. If you add another browser later, rerun the installer. If the Swift compiler is missing, run `xcode-select --install` first.
 3. Open `arc://extensions` or `chrome://extensions`, turn on **Developer mode**, and select **Load unpacked**. Choose the **Prose** folder containing `manifest.json`.
 4. In the extension settings, save your Slashy key and click **Check connection**. This checks model access without sending a draft.
 5. Refresh Gmail and open a compose window or inline reply. Click **Prose**, then **Insert** on a suggestion you want to keep.

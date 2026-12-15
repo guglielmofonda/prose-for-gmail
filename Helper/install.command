@@ -6,7 +6,7 @@ extension="${PWD:h}/Prose"
 id=$(printf '%s' "$extension" | /usr/bin/shasum -a 256 | /usr/bin/cut -c 1-32 | /usr/bin/tr '0-9a-f' 'a-p')
 umask 077
 /usr/bin/swiftc ProseHost.swift -o ProseHost
-for browser in 'Arc/User Data' 'Google/Chrome'; do
+for browser in 'Arc/User Data' 'Google/Chrome' 'Aside'; do
   base="$HOME/Library/Application Support/$browser"
   [[ -d "$base" ]] || continue
   dir="$base/NativeMessagingHosts"
